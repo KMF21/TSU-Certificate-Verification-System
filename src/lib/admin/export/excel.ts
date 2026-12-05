@@ -6,6 +6,8 @@ const NAVY = 'FF0F1F3D'
 
 export interface Heading {
   title: string
+  /** e.g. COLLEGE OF POSTGRADUATE STUDIES */
+  office?: string
   filters: string
   generatedBy: string
   generatedAt: string
@@ -15,7 +17,7 @@ export interface Heading {
 export async function buildWorkbook(rows: ExportRow[], options: ExportOptions, h: Heading): Promise<ArrayBuffer> {
   const cols = effectiveColumns(options)
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'CPGS Graduation Register'
+  wb.creator = 'TSU Graduation Register'
   wb.created = new Date()
   const ws = wb.addWorksheet('Register', {
     pageSetup: {
@@ -43,7 +45,7 @@ export async function buildWorkbook(rows: ExportRow[], options: ExportOptions, h
     return r
   }
   titleRow('TARABA STATE UNIVERSITY, JALINGO', 15, true)
-  titleRow('COLLEGE OF POSTGRADUATE STUDIES', 13, true)
+  titleRow(h.office ?? 'OFFICE OF THE REGISTRAR', 13, true)
   titleRow(h.title.toUpperCase(), 12, true)
   titleRow(h.filters, 10, false, true)
   ws.addRow([])
@@ -105,7 +107,7 @@ export async function buildWorkbook(rows: ExportRow[], options: ExportOptions, h
   ws.addRow([])
   const total = ws.addRow([`Total: ${rows.length.toLocaleString('en-GB')} graduate${rows.length === 1 ? '' : 's'}`])
   total.getCell(1).font = font(11, true)
-  const foot = ws.addRow([`Generated from the CPGS Graduation Register by ${h.generatedBy}, ${h.generatedAt}.`])
+  const foot = ws.addRow([`Generated from the TSU Graduation Register by ${h.generatedBy}, ${h.generatedAt}.`])
   ws.mergeCells(foot.number, 1, foot.number, last)
   foot.getCell(1).font = font(9, false, true, 'FF5B6478')
 

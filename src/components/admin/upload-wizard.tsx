@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import clsx from 'clsx'
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, FileSpreadsheet, Loader2, UploadCloud } from 'lucide-react'
 import type { Reference } from '@/lib/admin/reference'
-import { LEVEL_LABEL } from '@/lib/admin/roles'
+import { LEVEL_LABEL, SECTION_LABEL, type Section } from '@/lib/admin/roles'
 import { FIELD_LABEL, FIELD_ORDER, guessMapping, headingScore, type ImportField } from '@/lib/admin/import/fields'
 import { buildRows, choiceKey, findHeadingRow, type BuiltRow, type Existing, type RowAction, type SharedValues } from '@/lib/admin/import/build'
 import type { ProgrammeRef } from '@/lib/admin/import/match'
@@ -19,11 +19,14 @@ type Step = 'file' | 'columns' | 'review'
 const PAGE = 100
 
 export function UploadWizard({
+  section,
   reference,
   sessions,
   lookupExisting = lookupExistingAction,
   commitImport = commitImportAction,
 }: {
+  /** The upload's section; the reference data passed in is already limited to it. */
+  section: Section
   reference: Reference
   sessions: string[]
   lookupExisting?: typeof lookupExistingAction
@@ -531,7 +534,7 @@ export function UploadWizard({
           <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm">
               <p className="font-medium text-navy">
-                {ready.toLocaleString('en-GB')} record{ready === 1 ? '' : 's'} ready as {source === 'live' ? 'Live' : 'Legacy'}, all saved as pending for approval.
+                {ready.toLocaleString('en-GB')} {SECTION_LABEL[section].toLowerCase()} record{ready === 1 ? '' : 's'} ready as {source === 'live' ? 'Live' : 'Legacy'}, all saved as pending for approval.
               </p>
               <p className="text-ink-muted">
                 {result.counts.reject + result.counts.skip > 0

@@ -3,7 +3,7 @@
 import { randomInt } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { friendlyDbError, requireStaff } from '@/lib/admin/session'
-import { isAdmin, ROLE_LABEL, type AppRole } from '@/lib/admin/roles'
+import { isAdmin, isSection, ROLE_LABEL, type AppRole } from '@/lib/admin/roles'
 import { createServiceClient, hasServiceRole } from '@/lib/supabase/service'
 
 export interface AccountState {
@@ -40,6 +40,8 @@ export async function createAccountAction(_prev: AccountState, formData: FormDat
   if (name.length < 2) return { error: 'Enter the person’s full name.' }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Enter a valid email address.' }
   if (!ROLES.includes(role)) return { error: 'Choose a role.' }
+  const rawSection = String(formData.get('section') ?? '')
+  const section = isSection(rawSection) ? rawSection : null
 
   const admin = createServiceClient()
   const password = temporaryPassword()
@@ -50,7 +52,7 @@ export async function createAccountAction(_prev: AccountState, formData: FormDat
 
   // The role is set as the Admin, so the audit log records who granted it.
   const { error: roleError } = await session.supabase.rpc('save_staff_profile', {
-    p_user_id: data.user.id, p_full_name: name, p_email: email, p_role: role, p_active: true,
+    p_user_id: data.user.id, p_full_name: name, p_email: email, p_role: role, p_active: true, p_section: section,
   })
   if (roleError) {
     await admin.auth.admin.deleteUser(data.user.id)
@@ -70,11 +72,13 @@ export async function updateAccountAction(_prev: AccountState, formData: FormDat
   const userId = String(formData.get('user_id'))
   const role = String(formData.get('role')) as AppRole
   const active = formData.get('active') === 'on'
+  const rawSection = String(formData.get('section') ?? '')
+  const section = isSection(rawSection) ? rawSection : null
   if (!ROLES.includes(role)) return { error: 'Choose a role.' }
   const { data: current } = await session.supabase.from('profiles').select('full_name, email').eq('user_id', userId).maybeSingle()
   if (!current) return { error: 'Account not found.' }
   const { error } = await session.supabase.rpc('save_staff_profile', {
-    p_user_id: userId, p_full_name: current.full_name, p_email: current.email, p_role: role, p_active: active,
+    p_user_id: userId, p_full_name: current.full_name, p_email: current.email, p_role: role, p_active: active, p_section: section,
   })
   if (error) return { error: friendlyDbError(error) }
   revalidatePath('/admin/users')

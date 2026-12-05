@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight, PlusCircle, Upload } from 'lucide-react'
-import { requireStaff } from '@/lib/admin/session'
-import { canWrite } from '@/lib/admin/roles'
+import { currentSection, requireStaff } from '@/lib/admin/session'
+import { canWrite, SECTION_LABEL } from '@/lib/admin/roles'
 import { Notice, PageHeader } from '@/components/admin/ui'
 
 export const metadata = { title: 'Overview' }
@@ -21,7 +21,8 @@ const fmt = (n: number) => new Intl.NumberFormat('en-GB').format(n)
 export default async function OverviewPage() {
   const { supabase, profile } = await requireStaff()
   if (!profile) return null
-  const { data, error } = await supabase.rpc('register_stats')
+  const section = await currentSection(profile)
+  const { data, error } = await supabase.rpc('register_stats', { p_section: section })
   const stats = (data ?? { total: 0, pending: 0, approved: 0, legacy_unverified: 0, sample: 0, by_session: [], by_faculty: [] }) as Stats
   const writer = canWrite(profile.role)
 
@@ -42,7 +43,7 @@ export default async function OverviewPage() {
     <>
       <PageHeader
         title={`Welcome, ${profile.full_name.split(' ')[0]}`}
-        intro="Graduation records of the College of Postgraduate Studies, Taraba State University."
+        intro={`${section ? `${SECTION_LABEL[section]} graduation records` : 'Undergraduate and postgraduate graduation records'} of Taraba State University.`}
         actions={
           writer && (
             <>
@@ -62,7 +63,7 @@ export default async function OverviewPage() {
         <div className="mb-6">
           <Notice tone="warn">
             {fmt(stats.sample)} sample record{stats.sample === 1 ? '' : 's'} are in the register for testing. They are marked “Sample” and will be
-            removed before the register goes live. The programme list is also a sample until CPGS confirms it.
+            removed before the register goes live. The programme lists are also samples until the Academic Office and CPGS confirm them.
           </Notice>
         </div>
       )}

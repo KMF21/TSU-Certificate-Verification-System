@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/admin/session'
+import { currentSection, requireStaff } from '@/lib/admin/session'
 import { applyFilters, parseFilters, REGISTER_COLUMNS } from '@/lib/admin/register-query'
-import { describeFilters, effectiveColumns, fileName, parseOptions, type ExportRow } from '@/lib/admin/export/options'
+import { defaultTitle, describeFilters, effectiveColumns, fileName, officeLine, parseOptions, type ExportRow } from '@/lib/admin/export/options'
 import { describeFilterParts } from '@/lib/admin/export/describe'
 import { buildWorkbook } from '@/lib/admin/export/excel'
 import { buildPdf } from '@/lib/admin/export/pdf'
@@ -19,7 +19,8 @@ export async function GET(req: NextRequest) {
     const all = req.nextUrl.searchParams.getAll(k)
     return [k, all.length > 1 ? all : all[0]]
   }))
-  const filters = parseFilters(sp)
+  const section = await currentSection(profile)
+  const filters = { ...parseFilters(sp), section }
   const options = parseOptions(sp)
 
   const rows: ExportRow[] = []
@@ -43,7 +44,8 @@ export async function GET(req: NextRequest) {
   const parts = await describeFilterParts(supabase, filters)
   const now = new Date()
   const heading = {
-    title: options.title || 'Graduation register',
+    title: options.title || defaultTitle(section),
+    office: officeLine(section),
     filters: describeFilters(parts),
     generatedBy: profile.full_name,
     generatedAt: new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Lagos' }).format(now),

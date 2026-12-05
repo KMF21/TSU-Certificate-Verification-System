@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { requireRole } from '@/lib/admin/session'
 import { loadReference } from '@/lib/admin/reference'
-import { sessionOptions } from '@/lib/admin/roles'
+import { sectionOfLevel, sessionOptions, type ProgrammeLevel } from '@/lib/admin/roles'
 import { PageHeader } from '@/components/admin/ui'
 import { RecordForm } from '@/components/admin/record-form'
 
@@ -13,15 +13,18 @@ export default async function EditRecordPage({ params }: { params: Promise<{ id:
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
   const { supabase } = await requireRole(['admin', 'records_officer'])
-  const [{ data: r }, reference] = await Promise.all([
-    supabase
-      .from('graduates')
-      .select('id, full_name, reg_number, programme_id, cgpa, class_id, remark, graduation_session, senate_approval_date, source, status')
-      .eq('id', id)
-      .maybeSingle(),
-    loadReference(supabase),
-  ])
+  const { data: r } = await supabase
+    .from('graduates')
+    .select('id, full_name, reg_number, programme_id, cgpa, class_id, remark, graduation_session, senate_approval_date, source, status, programmes(level)')
+    .eq('id', id)
+    .maybeSingle<{
+      id: string; full_name: string; reg_number: string; programme_id: string; cgpa: number | null; class_id: string | null
+      remark: string | null; graduation_session: string | null; senate_approval_date: string | null
+      source: 'live' | 'legacy'; status: 'pending' | 'approved'; programmes: { level: ProgrammeLevel } | null
+    }>()
   if (!r) notFound()
+  // A record stays in its own section: the form offers only that section's programmes and classes.
+  const reference = await loadReference(supabase, r.programmes ? sectionOfLevel(r.programmes.level) : null)
   return (
     <>
       <Link href={`/admin/records/${id}`} className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-navy">

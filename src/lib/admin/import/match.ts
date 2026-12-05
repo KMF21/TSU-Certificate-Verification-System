@@ -17,10 +17,25 @@ export interface ClassRef {
   id: string
   label: string
   level: string | null
+  section?: string | null
 }
 
 // Award abbreviations, longest first so "M.Phil" isn't read as "M".
 const AWARDS: [string, RegExp][] = [
+  // Undergraduate (education degrees before their plain forms)
+  ['bsced', /\b(b ?sc ?ed|bachelor of science education|bachelor of science in education)\b/],
+  ['baed', /\b(b ?a ?ed|bachelor of arts education|bachelor of arts in education)\b/],
+  ['bagric', /\b(b ?agric|bachelor of agriculture)\b/],
+  ['blis', /\b(b ?lis|bachelor of library and information science)\b/],
+  ['bpharm', /\b(b ?pharm|bachelor of pharmacy)\b/],
+  ['beng', /\b(b ?eng|bachelor of engineering)\b/],
+  ['btech', /\b(b ?tech|bachelor of technology)\b/],
+  ['llb', /\b(ll ?b|bachelor of laws)\b/],
+  ['mbbs', /\b(mbbs|bachelor of medicine)\b/],
+  ['bed', /\b(b ?ed|bachelor of education)\b/],
+  ['bsc', /\b(b ?sc|bachelor of science)\b/],
+  ['ba', /\b(b ?a|bachelor of arts)\b/],
+  // Postgraduate
   ['pgde', /\b(pgde|post ?graduate diploma in education)\b/],
   ['pgd', /\b(pgd|p g d|post ?graduate diploma|postgraduate diploma)\b/],
   ['mphil', /\b(m ?phil|master of philosophy)\b/],
@@ -144,12 +159,28 @@ const CLASS_ALIASES: Record<string, string> = {
   credit: 'credit',
   pass: 'pass',
   p: 'pass',
+  // Undergraduate
+  first: 'first class',
+  '1st': 'first class',
+  '1st class': 'first class',
+  '2 1': 'second class upper',
+  '2nd class upper': 'second class upper',
+  'upper second': 'second class upper',
+  'second upper': 'second class upper',
+  '2 2': 'second class lower',
+  '2nd class lower': 'second class lower',
+  'lower second': 'second class lower',
+  'second lower': 'second class lower',
+  third: 'third class',
+  '3rd': 'third class',
+  '3rd class': 'third class',
 }
 
 export function findClass(text: string, classes: ClassRef[], level?: string): { match: ClassRef | null; suggestions: ClassRef[] } {
   const t = flat(text)
   if (!t) return { match: null, suggestions: [] }
-  const usable = classes.filter((c) => !c.level || !level || c.level === level)
+  const section = level ? (level === 'undergraduate' ? 'undergraduate' : 'postgraduate') : null
+  const usable = classes.filter((c) => (!c.level || !level || c.level === level) && (!c.section || !section || c.section === section))
   const key = CLASS_ALIASES[t] ?? t
   const exact = usable.find((c) => flat(c.label) === key)
   if (exact) return { match: exact, suggestions: [exact] }

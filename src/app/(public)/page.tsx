@@ -24,8 +24,10 @@ const SAMPLE_CHECKS =
   process.env.SHOW_SAMPLE_CHECKS === 'false'
     ? []
     : [
-        { reg: 'TSU/PG/22/CS/0003', surname: 'Joseph', expect: 'Verified' },
-        { reg: 'TSU/PG/19/HIS/0030', surname: 'Isa', expect: 'Record under review' },
+        { reg: 'TSU/19/CSC/1045', surname: 'Musa', expect: 'Verified (undergraduate)' },
+        { reg: 'TSU/PG/22/CS/0003', surname: 'Joseph', expect: 'Verified (postgraduate)' },
+        { reg: 'TSU/12/PAD/0311', surname: 'Yusuf', expect: 'Under review (undergraduate)' },
+        { reg: 'TSU/PG/19/HIS/0030', surname: 'Isa', expect: 'Under review (postgraduate)' },
         { reg: 'TSU/PG/19/EE/0016', surname: 'Tanko', expect: 'Not found (awaiting approval)' },
       ]
 
@@ -121,7 +123,7 @@ export default async function HomePage() {
               icon={<Hourglass className="h-5 w-5" aria-hidden />}
               tone="text-status-superseded bg-status-superseded-bg"
               term="Record under review"
-              detail="An older record is still being checked. Contact the College of Postgraduate Studies."
+              detail="An older record is still being checked. Contact the Registry, or the College of Postgraduate Studies for postgraduate awards."
             />
             <Legend
               icon={<SearchX className="h-5 w-5" aria-hidden />}
@@ -192,7 +194,7 @@ export default async function HomePage() {
             </Faq>
             <Faq q="It says “Record under review”">
               Older records are being added to the register and checked against the University&apos;s files. Until that is done, the
-              College of Postgraduate Studies confirms them on request.
+              Registry (for first degrees) or the College of Postgraduate Studies (for postgraduate awards) confirms them on request.
             </Faq>
             <Faq q="Is a graduate's personal information public?">
               No. A record appears only when both the matric number and the surname match, and only what is printed on the certificate is

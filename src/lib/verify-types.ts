@@ -21,6 +21,8 @@ export interface VerifiedRecord {
 export interface CheckOutcome {
   result: PublicResult
   record?: VerifiedRecord
+  /** For records under review: which office confirms them. */
+  section?: 'undergraduate' | 'postgraduate'
   checkedAt: string
 }
 

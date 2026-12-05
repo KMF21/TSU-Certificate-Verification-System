@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Download, PlusCircle } from 'lucide-react'
-import { requireStaff } from '@/lib/admin/session'
-import { canWrite, sessionOptions } from '@/lib/admin/roles'
+import { currentSection, requireStaff } from '@/lib/admin/session'
+import { canWrite, SECTION_LABEL, sessionOptions } from '@/lib/admin/roles'
 import { loadReference } from '@/lib/admin/reference'
 import { applyFilters, filtersToParams, parseFilters, REGISTER_COLUMNS, type RegisterRow } from '@/lib/admin/register-query'
 import { Notice, PageHeader } from '@/components/admin/ui'
@@ -22,7 +22,8 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   const { supabase, profile, user } = await requireStaff()
   if (!profile) return null
   const sp = await searchParams
-  const filters = parseFilters(sp)
+  const section = await currentSection(profile)
+  const filters = { ...parseFilters(sp), section }
   const sortKey = (typeof sp.sort === 'string' && sp.sort in SORTS ? sp.sort : 'updated') as keyof typeof SORTS
   const page = Math.max(1, Number.parseInt(String(sp.page ?? '1'), 10) || 1)
 
@@ -32,7 +33,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
     .order('id')
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
 
-  const [{ data, count, error }, reference] = await Promise.all([query, loadReference(supabase)])
+  const [{ data, count, error }, reference] = await Promise.all([query, loadReference(supabase, section)])
   const rows = (data ?? []) as unknown as RegisterRow[]
   const total = count ?? 0
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -49,7 +50,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader
-        title="Records"
+        title={section ? `${SECTION_LABEL[section]} records` : 'Records'}
         intro="Search, filter and approve graduation records. Approving and verifying need a second person: you can’t approve or verify a record you created or last edited."
         actions={
           <>
@@ -64,7 +65,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
           </>
         }
       />
-      <RecordFilters filters={filters} sort={sortKey} reference={reference} sessions={sessionOptions()} />
+      <RecordFilters filters={filters} section={section} sort={sortKey} reference={reference} sessions={sessionOptions()} />
       {error && (
         <div className="mt-4">
           <Notice tone="bad">The records couldn’t be loaded: {error.message}</Notice>

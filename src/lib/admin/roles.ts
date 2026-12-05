@@ -27,6 +27,17 @@ export const STATUS_LABEL: Record<RecordStatus, string> = { pending: 'Pending', 
 export const SOURCE_LABEL: Record<RecordSource, string> = { live: 'Live', legacy: 'Legacy' }
 export const VERIFICATION_LABEL: Record<VerificationState, string> = { verified: 'Verified', unverified: 'Unverified' }
 
+export type Section = 'undergraduate' | 'postgraduate'
+
+export const SECTION_LABEL: Record<Section, string> = { undergraduate: 'Undergraduate', postgraduate: 'Postgraduate' }
+export const SECTIONS: Section[] = ['undergraduate', 'postgraduate']
+export const isSection = (v: unknown): v is Section => v === 'undergraduate' || v === 'postgraduate'
+export const sectionOfLevel = (level: ProgrammeLevel): Section => (level === 'undergraduate' ? 'undergraduate' : 'postgraduate')
+export const LEVELS_BY_SECTION: Record<Section, ProgrammeLevel[]> = {
+  undergraduate: ['undergraduate'],
+  postgraduate: ['pgd', 'masters', 'phd'],
+}
+
 export const canWrite = (role: AppRole) => role === 'admin' || role === 'records_officer'
 export const isAdmin = (role: AppRole) => role === 'admin'
 

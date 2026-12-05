@@ -48,7 +48,7 @@ select pg_temp.expect_error($$select public.approve_records(array[gen_random_uui
 
 select pg_temp.act_as('viewer');
 select pg_temp.check((select count(*) from public.graduates) = 40, 'viewer reads all records');
-select pg_temp.check((select count(*) from public.programmes) = 274, 'viewer reads programmes');
+select pg_temp.check((select count(*) from public.programmes where level <> 'undergraduate') = 274, 'viewer reads programmes');
 select pg_temp.expect_error($$insert into public.graduates (full_name, reg_number, programme_id) values ('X Y', 'TSU/PG/1/2', (select id from public.programmes limit 1))$$, 'row-level security');
 select pg_temp.expect_error($$update public.graduates set remark = 'x'$$, 'row-level security');
 select pg_temp.check((select count(*) from public.lookup_events) = 0 and (select count(*) from public.audit_log where table_name <> 'graduates') = 0, 'viewer sees no lookup log or non-record audit');
@@ -103,7 +103,7 @@ select pg_temp.check((select reason = 'Senate list shows 4.35' and action = 'edi
 select pg_temp.act_as('a');
 insert into ids values ('batch1', public.commit_import('legacy-2021.xlsx', 'legacy', jsonb_build_array(
   jsonb_build_object('action', 'create', 'full_name', 'DANLADI Peter Bala', 'reg_number', 'tsu/pg/19/geo/0101', 'programme_id', (select id from public.programmes where code = 'MSC-ERM'), 'cgpa', '3.90', 'graduation_session', '2021/2022', 'senate_approval_date', '2022-11-17'),
-  jsonb_build_object('action', 'create', 'full_name', 'Mrs. ZAKKA Comfort', 'reg_number', 'TSU/PG/19/GEO/0102', 'programme_id', (select id from public.programmes where code = 'MSC-ERM'), 'cgpa', '', 'class_id', (select id from public.degree_classes where label = 'Pass')),
+  jsonb_build_object('action', 'create', 'full_name', 'Mrs. ZAKKA Comfort', 'reg_number', 'TSU/PG/19/GEO/0102', 'programme_id', (select id from public.programmes where code = 'MSC-ERM'), 'cgpa', '', 'class_id', (select id from public.degree_classes where label = 'Pass' and section = 'postgraduate')),
   jsonb_build_object('action', 'update', 'full_name', 'OKORO Chidi Emeka', 'reg_number', (select reg_number from public.graduates where is_sample and status = 'pending' and source = 'live' order by reg_number limit 1), 'programme_id', (select id from public.programmes where code = 'MSC-CS'), 'cgpa', '4.00')
 ), '{"Name": "full_name"}', '{"graduation_session": "2021/2022"}', '[{"row": 9, "reason": "No name"}]', 1, 1));
 select pg_temp.check((select accepted_count = 2 and updated_count = 1 and skipped_count = 1 and rejected_count = 1 and source = 'legacy'

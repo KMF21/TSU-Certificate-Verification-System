@@ -1,18 +1,21 @@
 import ExcelJS from 'exceljs'
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 import { requireStaff } from '@/lib/admin/session'
 import { loadReference } from '@/lib/admin/reference'
-import { LEVEL_LABEL } from '@/lib/admin/roles'
+import { isSection, LEVEL_LABEL } from '@/lib/admin/roles'
 
 export const dynamic = 'force-dynamic'
 
 const NAVY = 'FF0F1F3D'
 
 /** An Excel template with the register's columns and pick-lists of programmes and classes. */
-export async function GET() {
+export async function GET(req: NextRequest) {
   const { supabase, profile } = await requireStaff()
   if (!profile) return new NextResponse('Not signed in', { status: 401 })
-  const ref = await loadReference(supabase)
+  const asked = req.nextUrl.searchParams.get('section')
+  const section = profile?.section ?? (isSection(asked) ? asked : 'postgraduate')
+  const ref = await loadReference(supabase, section)
+  const ug = section === 'undergraduate'
   const dept = new Map(ref.departments.map((d) => [d.id, d]))
   const fac = new Map(ref.faculties.map((f) => [f.id, f]))
   const programmes = ref.programmes
@@ -25,7 +28,7 @@ export async function GET() {
   const classes = ref.classes.filter((c) => c.active)
 
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'CPGS Graduation Register'
+  wb.creator = 'TSU Graduation Register'
   const sheet = wb.addWorksheet('Graduates', { views: [{ state: 'frozen', ySplit: 1 }] })
   sheet.columns = [
     { header: 'Full name (surname first)', key: 'name', width: 34 },
@@ -41,7 +44,7 @@ export async function GET() {
   head.font = { bold: true, color: { argb: 'FFFFFFFF' }, name: 'Times New Roman' }
   head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } }
   head.height = 22
-  sheet.addRow({ name: 'EXAMPLE Ruth Adi (delete this row)', reg: 'TSU/PG/22/CS/0001', programme: programmes[0]?.label ?? '', cgpa: 4.25, class: classes[0]?.label ?? '', session: '2024/2025', date: new Date(Date.UTC(2025, 10, 20)) })
+  sheet.addRow({ name: 'EXAMPLE Ruth Adi (delete this row)', reg: ug ? 'TSU/19/CSC/1045' : 'TSU/PG/22/CS/0001', programme: programmes[0]?.label ?? '', cgpa: ug ? 4.62 : 4.25, class: classes[0]?.label ?? '', session: '2024/2025', date: new Date(Date.UTC(2025, 10, 20)) })
   sheet.getRow(2).font = { italic: true, color: { argb: 'FF8A93A6' } }
   sheet.getColumn('date').numFmt = 'dd/mm/yyyy'
   sheet.getColumn('reg').numFmt = '@'
@@ -71,7 +74,7 @@ export async function GET() {
   return new NextResponse(buf as ArrayBuffer, {
     headers: {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition': 'attachment; filename="CPGS-graduation-register-template.xlsx"',
+      'Content-Disposition': `attachment; filename="TSU-${ug ? 'undergraduate' : 'postgraduate'}-graduates-template.xlsx"`,
       'Cache-Control': 'no-store',
     },
   })
