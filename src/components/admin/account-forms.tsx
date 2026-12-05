@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react'
 import { Copy, KeyRound, Loader2, UserPlus } from 'lucide-react'
 import { createAccountAction, resetAccessAction, updateAccountAction, type AccountState } from '@/app/admin/(staff)/users/actions'
-import type { AppRole } from '@/lib/admin/roles'
+import type { AppRole, Section } from '@/lib/admin/roles'
 import { Notice } from './ui'
 
 function TemporaryPassword({ created }: { created: NonNullable<AccountState['created']> }) {
@@ -56,6 +56,15 @@ export function NewAccountForm({ roles }: { roles: Record<AppRole, string> }) {
               {(Object.keys(roles) as AppRole[]).map((r) => <option key={r} value={r}>{roles[r]}</option>)}
             </select>
           </label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-navy">Works on</span>
+            <select name="section" className="field" defaultValue="">
+              <option value="">Both sections</option>
+              <option value="undergraduate">Undergraduate records only</option>
+              <option value="postgraduate">Postgraduate records only (CPGS)</option>
+            </select>
+            <span className="mt-1.5 block text-xs text-ink-muted">Limit Records Officers and Viewers to the office they work in.</span>
+          </label>
           {state.error && <Notice tone="bad">{state.error}</Notice>}
           <button type="submit" className="btn-primary w-full" disabled={pending}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <UserPlus className="h-4 w-4" aria-hidden />}
@@ -68,8 +77,8 @@ export function NewAccountForm({ roles }: { roles: Record<AppRole, string> }) {
 }
 
 export function AccountRow({
-  userId, role, active, self, roles,
-}: { userId: string; role: AppRole; active: boolean; self: boolean; roles: Record<AppRole, string> }) {
+  userId, role, active, self, roles, section,
+}: { userId: string; role: AppRole; active: boolean; self: boolean; roles: Record<AppRole, string>; section: Section | null }) {
   const [updateState, update, saving] = useActionState<AccountState, FormData>(updateAccountAction, {})
   const [resetState, reset, resetting] = useActionState<AccountState, FormData>(resetAccessAction, {})
   return (
@@ -78,6 +87,11 @@ export function AccountRow({
         <input type="hidden" name="user_id" value={userId} />
         <select name="role" defaultValue={role} disabled={self} className="field w-auto py-2 text-sm" aria-label="Role">
           {(Object.keys(roles) as AppRole[]).map((r) => <option key={r} value={r}>{roles[r]}</option>)}
+        </select>
+        <select name="section" defaultValue={section ?? ''} disabled={self} className="field w-auto py-2 text-sm" aria-label="Section">
+          <option value="">Both sections</option>
+          <option value="undergraduate">Undergraduate only</option>
+          <option value="postgraduate">Postgraduate only</option>
         </select>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="active" defaultChecked={active} disabled={self} className="h-4 w-4 accent-[#0F1F3D]" /> Active

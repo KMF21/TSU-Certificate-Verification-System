@@ -1,4 +1,4 @@
-import type { ProgrammeLevel, RecordSource, RecordStatus, VerificationState } from './roles'
+import { LEVELS_BY_SECTION, type ProgrammeLevel, type RecordSource, type RecordStatus, type Section, type VerificationState } from './roles'
 
 /** Filters shared by the records table and, later, the export centre. All optional. */
 export interface RegisterFilters {
@@ -14,6 +14,8 @@ export interface RegisterFilters {
   source?: RecordSource
   verification?: VerificationState
   batch?: string
+  /** Set by the page from the signed-in user's section, never from the address bar. */
+  section?: Section | null
 }
 
 export interface RegisterRow {
@@ -124,6 +126,7 @@ export function applyFilters<T>(query: T, f: RegisterFilters): T {
   if (f.faculty) q = q.eq('faculty_id', f.faculty)
   if (f.department) q = q.eq('department_id', f.department)
   if (f.programme) q = q.eq('programme_id', f.programme)
+  if (f.section) q = q.in('level', LEVELS_BY_SECTION[f.section])
   if (f.level) q = q.eq('level', f.level)
   if (f.sessions?.length) q = q.in('graduation_session', f.sessions)
   if (f.from) q = q.gte('senate_approval_date', f.from)

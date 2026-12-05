@@ -141,3 +141,40 @@ describe('building rows', () => {
     expect(r.unresolvedClasses.map((u) => u.text)).toEqual(['Upper credit'])
   })
 })
+
+describe('undergraduate matching', () => {
+  const UG: ProgrammeRef[] = [
+    { id: 'u1', code: 'BSC-CSC', name: 'Computer Science', award_title: 'Bachelor of Science (B.Sc.)', level: 'undergraduate' },
+    { id: 'u2', code: 'BSCED-CSC', name: 'Computer Science', award_title: 'Bachelor of Science Education (B.Sc.(Ed.))', level: 'undergraduate' },
+    { id: 'u3', code: 'BA-ENG', name: 'English', award_title: 'Bachelor of Arts (B.A.)', level: 'undergraduate' },
+    { id: 'u4', code: 'BENG-CVE', name: 'Civil Engineering', award_title: 'Bachelor of Engineering (B.Eng.)', level: 'undergraduate' },
+    { id: 'u5', code: 'BAGR-AGN', name: 'Agronomy', award_title: 'Bachelor of Agriculture (B.Agric.)', level: 'undergraduate' },
+  ]
+  const UGC: ClassRef[] = [
+    { id: 'k1', label: 'First Class', level: 'undergraduate', section: 'undergraduate' },
+    { id: 'k2', label: 'Second Class Upper', level: 'undergraduate', section: 'undergraduate' },
+    { id: 'k3', label: 'Second Class Lower', level: 'undergraduate', section: 'undergraduate' },
+    { id: 'k4', label: 'Third Class', level: 'undergraduate', section: 'undergraduate' },
+    { id: 'k5', label: 'Pass', level: 'undergraduate', section: 'undergraduate' },
+    { id: 'p5', label: 'Pass', level: null, section: 'postgraduate' },
+  ]
+  const idx = programmeIndex(UG)
+  it('tells B.Sc. from B.Sc.(Ed.) and reads other bachelor awards', () => {
+    expect(idx.find('B.Sc. Computer Science').match?.id).toBe('u1')
+    expect(idx.find('B.Sc.(Ed) Computer Science').match?.id).toBe('u2')
+    expect(idx.find('English', 'B.A').match?.id).toBe('u3')
+    expect(idx.find('B.ENG CIVIL ENGINEERING').match?.id).toBe('u4')
+    expect(idx.find('B.Agric Agronomy').match?.id).toBe('u5')
+    expect(idx.find('Computer Science').match).toBeNull()
+  })
+  it('reads undergraduate classes in the usual spellings, within the section', () => {
+    expect(findClass('2:1', UGC, 'undergraduate').match?.id).toBe('k2')
+    expect(findClass('Second Class (Upper Division)', UGC, 'undergraduate').match?.id).toBe('k2')
+    expect(findClass('2nd class lower', UGC, 'undergraduate').match?.id).toBe('k3')
+    expect(findClass('First Class Honours', UGC, 'undergraduate').match?.id).toBe('k1')
+    expect(findClass('3rd class', UGC, 'undergraduate').match?.id).toBe('k4')
+    expect(findClass('PASS', UGC, 'undergraduate').match?.id).toBe('k5')
+    expect(findClass('Pass', UGC, 'masters').match?.id).toBe('p5')
+    expect(findClass('Second Class', UGC, 'undergraduate').match).toBeNull()
+  })
+})

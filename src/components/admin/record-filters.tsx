@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Search, SlidersHorizontal } from 'lucide-react'
-import { LEVEL_LABEL, type ProgrammeLevel } from '@/lib/admin/roles'
+import { LEVEL_LABEL, LEVELS_BY_SECTION, type ProgrammeLevel, type Section } from '@/lib/admin/roles'
 import { activeFilterCount, type RegisterFilters } from '@/lib/admin/register-query'
 import type { Reference } from '@/lib/admin/reference'
 
@@ -15,6 +15,7 @@ export function RecordFilters({
   sessions,
   action = '/admin/records',
   carry = [],
+  section = null,
 }: {
   filters: RegisterFilters
   sort?: string
@@ -23,6 +24,7 @@ export function RecordFilters({
   action?: string
   /** URL parameters to keep when the filters are applied (e.g. the export's chosen columns). */
   carry?: string[]
+  section?: Section | null
 }) {
   const [faculty, setFaculty] = useState(filters.faculty ?? '')
   const [department, setDepartment] = useState(filters.department ?? '')
@@ -102,7 +104,7 @@ export function RecordFilters({
           </Select>
           <Select label="Level" name="level" defaultValue={filters.level ?? ''}>
             <option value="">All levels</option>
-            {(Object.keys(LEVEL_LABEL) as ProgrammeLevel[]).map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
+            {(section ? LEVELS_BY_SECTION[section] : (Object.keys(LEVEL_LABEL) as ProgrammeLevel[])).map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
           </Select>
           <Select label="Status" name="status" defaultValue={filters.status ?? ''}>
             <option value="">Any status</option>

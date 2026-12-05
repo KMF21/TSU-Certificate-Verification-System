@@ -3,22 +3,60 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import clsx from 'clsx'
 import { BookOpen, Download, History, LayoutDashboard, ListChecks, LogOut, Menu, PlusCircle, Upload, Users, X } from 'lucide-react'
-import { ROLE_LABEL, type AppRole } from '@/lib/admin/roles'
+import { ROLE_LABEL, SECTION_LABEL, type AppRole, type Section } from '@/lib/admin/roles'
+import { setSectionAction } from '@/app/admin/(staff)/section-actions'
 
 export function AdminNav({
   name,
   role,
+  section,
+  sectionLocked,
   signOut,
 }: {
   name: string
   role: AppRole
+  section: Section | null
+  sectionLocked: boolean
   signOut: () => Promise<void>
 }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const [switching, startSwitch] = useTransition()
+
+  const switcher = (
+    <div className="rounded-lg bg-white/5 p-2">
+      <p className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/50">Section</p>
+      {sectionLocked && section ? (
+        <p className="rounded-md bg-white/10 px-2.5 py-1.5 text-sm font-semibold text-white">{SECTION_LABEL[section]} only</p>
+      ) : (
+        <div role="radiogroup" aria-label="Section" className={clsx('grid grid-cols-3 gap-1', switching && 'opacity-60')}>
+          {([['', 'Both'], ['undergraduate', 'UG'], ['postgraduate', 'PG']] as const).map(([value, label]) => {
+            const active = (section ?? '') === value
+            return (
+              <button
+                key={value || 'all'}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                title={value ? SECTION_LABEL[value] : 'Undergraduate and postgraduate'}
+                disabled={switching}
+                onClick={() => startSwitch(() => setSectionAction(value))}
+                className={clsx(
+                  'rounded-md px-2 py-1.5 text-xs font-semibold transition-colors',
+                  active ? 'bg-white text-navy' : 'text-white/70 hover:bg-white/10 hover:text-white',
+                )}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
 
   const items = [
     { href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
@@ -78,7 +116,7 @@ export function AdminNav({
     <Link href="/admin" className="flex items-center gap-3">
       <Image src="/brand/tsu-crest.png" alt="" width={36} height={36} />
       <span className="leading-tight">
-        <span className="block font-display text-sm font-semibold text-white">CPGS Graduation Register</span>
+        <span className="block font-display text-sm font-semibold text-white">TSU Graduation Register</span>
         <span className="block text-xs text-white/60">Staff area</span>
       </span>
     </Link>
@@ -101,6 +139,7 @@ export function AdminNav({
       </div>
       {open && (
         <div className="space-y-4 bg-navy px-4 pb-5 lg:hidden">
+          {switcher}
           {links}
           {footer}
         </div>
@@ -108,8 +147,9 @@ export function AdminNav({
 
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col justify-between bg-navy px-4 py-6 lg:flex">
-        <div className="space-y-8">
+        <div className="space-y-6">
           <div className="px-2">{brand}</div>
+          {switcher}
           {links}
         </div>
         <div className="px-2">{footer}</div>

@@ -36,7 +36,7 @@ export function VerifyPanel({ examples }: { examples?: { reg: string; surname: s
             id="reg"
             name="reg"
             className="field font-display tracking-wide"
-            placeholder="e.g. TSU/PG/22/CS/0003"
+            placeholder="e.g. TSU/19/CSC/1045 or TSU/PG/22/CS/0003"
             defaultValue={state.reg}
             key={`reg-${state.reg ?? ''}`}
             autoComplete="off"

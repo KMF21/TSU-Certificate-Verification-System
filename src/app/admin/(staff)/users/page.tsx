@@ -1,5 +1,5 @@
 import { requireRole } from '@/lib/admin/session'
-import { ROLE_HELP, ROLE_LABEL, type AppRole } from '@/lib/admin/roles'
+import { ROLE_HELP, ROLE_LABEL, type AppRole, type Section } from '@/lib/admin/roles'
 import { Badge, formatDateTime, PageHeader } from '@/components/admin/ui'
 import { AccountRow, NewAccountForm } from '@/components/admin/account-forms'
 
@@ -9,10 +9,10 @@ export default async function UsersPage() {
   const { supabase, profile } = await requireRole(['admin'])
   const { data } = await supabase
     .from('profiles')
-    .select('user_id, full_name, email, role, active, created_at')
+    .select('user_id, full_name, email, role, active, section, created_at')
     .order('active', { ascending: false })
     .order('full_name')
-    .returns<{ user_id: string; full_name: string; email: string; role: AppRole; active: boolean; created_at: string }[]>()
+    .returns<{ user_id: string; full_name: string; email: string; role: AppRole; active: boolean; section: Section | null; created_at: string }[]>()
 
   return (
     <>
@@ -40,7 +40,7 @@ export default async function UsersPage() {
                     <p className="text-ink-muted">{p.email}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <AccountRow userId={p.user_id} role={p.role} active={p.active} self={p.user_id === profile.user_id} roles={ROLE_LABEL} />
+                    <AccountRow userId={p.user_id} role={p.role} active={p.active} self={p.user_id === profile.user_id} roles={ROLE_LABEL} section={p.section} />
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-muted">{formatDateTime(p.created_at)}</td>
                 </tr>

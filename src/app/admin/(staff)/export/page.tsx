@@ -1,8 +1,8 @@
-import { requireStaff } from '@/lib/admin/session'
+import { currentSection, requireStaff } from '@/lib/admin/session'
 import { loadReference } from '@/lib/admin/reference'
 import { sessionOptions } from '@/lib/admin/roles'
 import { applyFilters, filtersToParams, parseFilters, REGISTER_COLUMNS } from '@/lib/admin/register-query'
-import { describeFilters, optionsToParams, parseOptions, type ExportRow } from '@/lib/admin/export/options'
+import { defaultTitle, describeFilters, officeLine, optionsToParams, parseOptions, type ExportRow } from '@/lib/admin/export/options'
 import { describeFilterParts } from '@/lib/admin/export/describe'
 import { Notice, PageHeader } from '@/components/admin/ui'
 import { RecordFilters } from '@/components/admin/record-filters'
@@ -14,7 +14,8 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
   const { supabase, profile } = await requireStaff()
   if (!profile) return null
   const sp = await searchParams
-  const filters = parseFilters(sp)
+  const section = await currentSection(profile)
+  const filters = { ...parseFilters(sp), section }
   const options = parseOptions(sp)
 
   const [{ data, count, error }, reference, parts, { data: presetRows }] = await Promise.all([
@@ -24,7 +25,7 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
       .order('programme_name')
       .order('full_name')
       .limit(12),
-    loadReference(supabase),
+    loadReference(supabase, section),
     describeFilterParts(supabase, filters),
     supabase.from('export_presets').select('id, owner_id, name, filters, columns, shared').order('name'),
   ])
@@ -42,7 +43,7 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
         title="Export"
         intro="Choose the records and columns, then download a list in Excel or PDF. Every download is recorded in the audit log."
       />
-      <RecordFilters filters={filters} reference={reference} sessions={sessionOptions()} action="/admin/export" carry={['cols', 'fmt', 'group', 'title']} />
+      <RecordFilters filters={filters} section={section} reference={reference} sessions={sessionOptions()} action="/admin/export" carry={['cols', 'fmt', 'group', 'title']} />
       {error && <div className="mt-4"><Notice tone="bad">The records couldn’t be counted: {error.message}</Notice></div>}
       <ExportBuilder
         count={count ?? 0}
@@ -51,6 +52,8 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
         filterSummary={describeFilters(parts)}
         initial={options}
         presets={presets}
+        office={officeLine(section)}
+        titlePlaceholder={defaultTitle(section)}
       />
     </>
   )

@@ -95,7 +95,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       {r.source === 'legacy' && r.verification_status === 'unverified' && (
         <div className="mb-6">
           <Notice tone="warn">
-            This legacy record has not been verified against official documents. Until it is, public checks show “Record under review, contact the College of Postgraduate Studies”.
+            This legacy record has not been verified against official documents. Until it is, public checks show “Record under review” and point the enquirer to the Registry (undergraduate) or the College of Postgraduate Studies (postgraduate).
           </Notice>
         </div>
       )}

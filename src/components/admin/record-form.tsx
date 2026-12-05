@@ -192,7 +192,7 @@ export function RecordForm({
           {programme && (
             <p className="mt-2 text-xs text-ink-muted">
               {LEVEL_LABEL[programme.level]} · {programme.award_title} · code {programme.code}
-              {programme.is_sample && ' · sample programme list, awaiting CPGS confirmation'}
+              {programme.is_sample && ' · sample programme list, awaiting official confirmation'}
             </p>
           )}
         </fieldset>

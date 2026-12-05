@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { friendlyDbError, requireStaff } from '@/lib/admin/session'
-import { canWrite, isValidSession } from '@/lib/admin/roles'
+import { canWrite, isValidSession, sectionOfLevel } from '@/lib/admin/roles'
 import { getSigningKey } from '@/lib/signing'
 import { lagosToday, normaliseReg, validateRecord, type FieldErrors, type RecordInput } from '@/lib/admin/record-input'
 
@@ -95,9 +95,10 @@ export async function saveRecordAction(input: { id?: string; record: RecordInput
   const { data: programme } = await supabase.from('programmes').select('id, level, active').eq('id', values.programme_id).maybeSingle()
   if (!programme) return { errors: { programme_id: 'That programme no longer exists.' } }
   if (values.class_id) {
-    const { data: cls } = await supabase.from('degree_classes').select('level').eq('id', values.class_id).maybeSingle()
+    const { data: cls } = await supabase.from('degree_classes').select('level, section').eq('id', values.class_id).maybeSingle()
     if (!cls) return { errors: { class_id: 'That class no longer exists.' } }
-    if (cls.level && cls.level !== programme.level) return { errors: { class_id: 'That class doesn’t apply to this programme’s level.' } }
+    if ((cls.level && cls.level !== programme.level) || (cls.section && cls.section !== sectionOfLevel(programme.level)))
+      return { errors: { class_id: 'That class doesn’t apply to this programme’s level.' } }
   }
 
   const { source, ...fields } = values

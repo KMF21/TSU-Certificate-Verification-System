@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Search } from 'lucide-react'
 import type { DegreeClass, Reference } from '@/lib/admin/reference'
-import { LEVEL_LABEL, type ProgrammeLevel } from '@/lib/admin/roles'
+import { LEVEL_LABEL, SECTION_LABEL, type Section } from '@/lib/admin/roles'
 import { saveClassAction, setProgrammeActiveAction } from '@/app/admin/(staff)/reference/actions'
 import { Badge, Notice } from './ui'
 
@@ -93,7 +93,7 @@ export function ProgrammeList({ reference, admin }: { reference: Reference; admi
   )
 }
 
-export function ClassesEditor({ classes, admin }: { classes: DegreeClass[]; admin: boolean }) {
+export function ClassesEditor({ classes, admin, defaultSection }: { classes: DegreeClass[]; admin: boolean; defaultSection?: Section | null }) {
   const [adding, setAdding] = useState(false)
   return (
     <section className="card h-fit min-w-0 p-5 sm:p-6">
@@ -105,20 +105,20 @@ export function ClassesEditor({ classes, admin }: { classes: DegreeClass[]; admi
           </button>
         )}
       </div>
-      <p className="mt-1 text-sm text-ink-muted">Classes with a level only appear for programmes at that level.</p>
+      <p className="mt-1 text-sm text-ink-muted">Undergraduate classes appear only for undergraduate programmes, and postgraduate only for postgraduate.</p>
       <ul className="mt-4 space-y-2">
-        {adding && <ClassRow admin onDone={() => setAdding(false)} />}
+        {adding && <ClassRow admin defaultSection={defaultSection} onDone={() => setAdding(false)} />}
         {classes.map((c) => <ClassRow key={c.id} cls={c} admin={admin} />)}
       </ul>
     </section>
   )
 }
 
-function ClassRow({ cls, admin, onDone }: { cls?: DegreeClass; admin: boolean; onDone?: () => void }) {
+function ClassRow({ cls, admin, onDone, defaultSection }: { cls?: DegreeClass; admin: boolean; onDone?: () => void; defaultSection?: Section | null }) {
   const router = useRouter()
   const [editing, setEditing] = useState(!cls)
   const [label, setLabel] = useState(cls?.label ?? '')
-  const [level, setLevel] = useState<string>(cls?.level ?? '')
+  const [section, setSection] = useState<string>(cls ? (cls.section ?? '') : (defaultSection ?? 'undergraduate'))
   const [order, setOrder] = useState(String(cls?.sort_order ?? 100))
   const [active, setActive] = useState(cls?.active ?? true)
   const [error, setError] = useState<string | null>(null)
@@ -128,7 +128,7 @@ function ClassRow({ cls, admin, onDone }: { cls?: DegreeClass; admin: boolean; o
     return (
       <li className={`flex items-center gap-3 rounded-lg border border-line px-3 py-2 text-sm ${cls.active ? '' : 'bg-canvas text-ink-faint'}`}>
         <span className="flex-1">{cls.label}</span>
-        <span className="text-xs text-ink-muted">{cls.level ? LEVEL_LABEL[cls.level] : 'All levels'}</span>
+        <span className="text-xs text-ink-muted">{cls.section ? SECTION_LABEL[cls.section] : 'Both sections'}{cls.level && cls.level !== 'undergraduate' ? ` · ${LEVEL_LABEL[cls.level]}` : ''}</span>
         {!cls.active && <Badge tone="warn">Hidden</Badge>}
         {admin && <button type="button" className="text-xs font-medium text-navy hover:underline" onClick={() => setEditing(true)}>Edit</button>}
       </li>
@@ -141,7 +141,7 @@ function ClassRow({ cls, admin, onDone }: { cls?: DegreeClass; admin: boolean; o
         onSubmit={(e) => {
           e.preventDefault()
           start(async () => {
-            const res = await saveClassAction({ id: cls?.id, label, level, sort_order: order, active })
+            const res = await saveClassAction({ id: cls?.id, label, section, sort_order: order, active })
             if (res.error) return setError(res.error)
             setError(null)
             setEditing(false)
@@ -152,14 +152,15 @@ function ClassRow({ cls, admin, onDone }: { cls?: DegreeClass; admin: boolean; o
       >
         <label className="block">
           <span className="label">Class</span>
-          <input className="field-sm" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Distinction" required />
+          <input className="field-sm" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Second Class Upper" required />
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="label">Level</span>
-            <select className="field-sm" value={level} onChange={(e) => setLevel(e.target.value)}>
-              <option value="">All levels</option>
-              {(Object.keys(LEVEL_LABEL) as ProgrammeLevel[]).map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
+            <span className="label">Section</span>
+            <select className="field-sm" value={section} onChange={(e) => setSection(e.target.value)}>
+              <option value="undergraduate">Undergraduate</option>
+              <option value="postgraduate">Postgraduate</option>
+              <option value="">Both sections</option>
             </select>
           </label>
           <label className="block">

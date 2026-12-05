@@ -43,7 +43,10 @@ async function caller() {
 function toOutcome(row: Row | undefined, reg: string | null): CheckOutcome {
   const checkedAt = now()
   if (!row) return { result: 'not_found', checkedAt }
-  if (row.result !== 'verified' || !row.full_name) return { result: row.result, checkedAt }
+  if (row.result !== 'verified' || !row.full_name) {
+    const section = row.level ? (row.level === 'undergraduate' ? 'undergraduate' : 'postgraduate') : undefined
+    return { result: row.result, checkedAt, ...(row.result === 'under_review' && section ? { section } : {}) }
+  }
   return {
     result: 'verified',
     checkedAt,

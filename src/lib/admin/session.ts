@@ -1,9 +1,10 @@
 import 'server-only'
 import { cache } from 'react'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { isSupabaseConfigured } from '@/lib/supabase/env'
-import type { AppRole } from './roles'
+import { isSection, type AppRole, type Section } from './roles'
 
 export interface StaffProfile {
   user_id: string
@@ -11,6 +12,8 @@ export interface StaffProfile {
   email: string
   role: AppRole
   active: boolean
+  /** The section this account is limited to; null = all sections. */
+  section: Section | null
 }
 
 /** The signed-in staff member, or a redirect. Cached per request. */
@@ -23,11 +26,24 @@ export const requireStaff = cache(async () => {
   if (!user) redirect('/admin/login')
   const { data: profile } = await supabase
     .from('profiles')
-    .select('user_id, full_name, email, role, active')
+    .select('user_id, full_name, email, role, active, section')
     .eq('user_id', user.id)
     .maybeSingle<StaffProfile>()
   return { supabase, user, profile: profile && profile.active ? profile : null }
 })
+
+export const SECTION_COOKIE = 'tsu-register-section'
+
+/**
+ * The section the staff area is showing: an account limited to one section always sees
+ * that one; others choose with the switch in the menu (null = both sections).
+ */
+export async function currentSection(profile: StaffProfile | null): Promise<Section | null> {
+  if (!profile) return null
+  if (profile.section) return profile.section
+  const chosen = (await cookies()).get(SECTION_COOKIE)?.value
+  return isSection(chosen) ? chosen : null
+}
 
 /** The signed-in staff member with a role, or a redirect to the overview. */
 export async function requireRole(allowed: AppRole[]) {

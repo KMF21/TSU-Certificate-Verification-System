@@ -2,8 +2,8 @@ import { BadgeCheck, Clock3, Hourglass, Mail, SearchX, WifiOff } from 'lucide-re
 import clsx from 'clsx'
 import { formatDay, LEVEL_TEXT, type CheckOutcome } from '@/lib/verify-types'
 
-const REGISTRY = 'registrar@tsuniversity.edu.ng'
-const CPGS = process.env.NEXT_PUBLIC_CPGS_EMAIL || REGISTRY
+const REGISTRY = process.env.NEXT_PUBLIC_REGISTRY_EMAIL || 'registrar@tsuniversity.edu.ng'
+const CPGS = process.env.NEXT_PUBLIC_CPGS_EMAIL || 'tsupgs@tsuniversity.edu.ng'
 
 const LOOK = {
   verified: {
@@ -15,7 +15,7 @@ const LOOK = {
   },
   under_review: {
     word: 'Record under review',
-    line: 'This graduate’s record is still being checked against the University’s files. Contact the College of Postgraduate Studies to confirm it.',
+    line: 'This graduate’s record is still being checked against the University’s files. Contact the University to confirm it.',
     icon: Hourglass,
     band: 'bg-status-superseded-bg',
     ink: 'text-status-superseded',
@@ -46,6 +46,10 @@ const LOOK = {
 /** The answer to a public check. Used inside the check panel and on the /c/<code> page. */
 export function VerifyResult({ outcome, size = 'compact' }: { outcome: CheckOutcome; size?: 'compact' | 'full' }) {
   const look = LOOK[outcome.result]
+  const office =
+    outcome.section === 'undergraduate'
+      ? { name: 'the Registry (Academic Office)', email: REGISTRY }
+      : { name: 'the College of Postgraduate Studies', email: CPGS }
   const Icon = look.icon
   const r = outcome.record
   const full = size === 'full'
@@ -90,9 +94,10 @@ export function VerifyResult({ outcome, size = 'compact' }: { outcome: CheckOutc
         </div>
       ) : outcome.result === 'under_review' ? (
         <div className={clsx('text-[14px]', full ? 'px-6 py-6 sm:px-10' : 'px-5 py-4')}>
-          <a href={`mailto:${CPGS}?subject=Certificate%20confirmation%20request`} className="inline-flex items-center gap-2 font-semibold text-navy underline-offset-2 hover:underline">
-            <Mail className="h-4 w-4" aria-hidden /> Contact the College of Postgraduate Studies
+          <a href={`mailto:${office.email}?subject=Certificate%20confirmation%20request`} className="inline-flex items-center gap-2 font-semibold text-navy underline-offset-2 hover:underline">
+            <Mail className="h-4 w-4" aria-hidden /> Contact {office.name}
           </a>
+          <p className="mt-1 text-[13px] text-ink-muted">{office.email}</p>
         </div>
       ) : null}
 

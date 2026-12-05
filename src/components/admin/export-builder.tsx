@@ -38,6 +38,8 @@ export function ExportBuilder({
   filterSummary,
   initial,
   presets,
+  office,
+  titlePlaceholder,
 }: {
   count: number
   preview: ExportRow[]
@@ -45,6 +47,8 @@ export function ExportBuilder({
   filterSummary: string
   initial: ExportOptions
   presets: Preset[]
+  office: string
+  titlePlaceholder: string
 }) {
   const router = useRouter()
   const [columns, setColumns] = useState<ExportColumn[]>(initial.columns)
@@ -156,7 +160,7 @@ export function ExportBuilder({
 
           <label className="block">
             <span className="label">Title on the document</span>
-            <input className="field-sm" value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} placeholder="Graduation register" />
+            <input className="field-sm" value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} placeholder={titlePlaceholder} />
           </label>
 
           <fieldset>
@@ -226,8 +230,8 @@ export function ExportBuilder({
             <p className="mb-3 text-xs font-medium uppercase tracking-wide text-ink-faint">Preview of the first rows</p>
             <div className="overflow-x-auto rounded-md bg-white p-4 shadow-card" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
               <p className="text-center text-[15px] font-bold">TARABA STATE UNIVERSITY, JALINGO</p>
-              <p className="text-center text-[13px] font-bold">COLLEGE OF POSTGRADUATE STUDIES</p>
-              <p className="mt-0.5 text-center text-[12px] font-bold uppercase text-crimson-700">{title || 'Graduation register'}</p>
+              <p className="text-center text-[13px] font-bold">{office}</p>
+              <p className="mt-0.5 text-center text-[12px] font-bold uppercase text-crimson-700">{title || titlePlaceholder}</p>
               <p className="text-center text-[11px] italic text-ink-muted">{filterSummary}</p>
               {count === 0 ? (
                 <p className="mt-6 text-center text-sm text-ink-muted">No records match these filters.</p>

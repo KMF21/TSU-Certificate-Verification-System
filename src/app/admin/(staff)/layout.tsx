@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import { ShieldOff } from 'lucide-react'
-import { requireStaff } from '@/lib/admin/session'
+import { currentSection, requireStaff } from '@/lib/admin/session'
 import { AdminNav } from '@/components/admin/admin-nav'
 import { signOut } from '../auth-actions'
 
 export const metadata: Metadata = {
-  title: { default: 'Staff area', template: '%s | CPGS Graduation Register' },
+  title: { default: 'Staff area', template: '%s | TSU Graduation Register' },
   robots: { index: false, follow: false },
 }
 
@@ -31,11 +31,14 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     )
   }
 
+  const section = await currentSection(profile)
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
       <AdminNav
         name={profile.full_name}
         role={profile.role}
+        section={section}
+        sectionLocked={!!profile.section}
         signOut={signOut}
       />
       <main id="main" className="min-w-0 flex-1 bg-canvas">

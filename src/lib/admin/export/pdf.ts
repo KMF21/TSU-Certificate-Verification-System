@@ -49,7 +49,7 @@ export async function buildPdf(rows: ExportRow[], options: ExportOptions, h: Hea
   const cols = effectiveColumns(options)
   const doc = await PDFDocument.create()
   doc.setTitle(h.title)
-  doc.setCreator('CPGS Graduation Register')
+  doc.setCreator('TSU Graduation Register')
   const regular = await doc.embedFont(StandardFonts.TimesRoman)
   const bold = await doc.embedFont(StandardFonts.TimesRomanBold)
   const italic = await doc.embedFont(StandardFonts.TimesRomanItalic)
@@ -99,7 +99,7 @@ export async function buildPdf(rows: ExportRow[], options: ExportOptions, h: Hea
 
   // Title block on the first page.
   centre('TARABA STATE UNIVERSITY, JALINGO', bold, 14)
-  centre('COLLEGE OF POSTGRADUATE STUDIES', bold, 12)
+  centre(h.office ?? 'OFFICE OF THE REGISTRAR', bold, 12)
   y -= 2
   centre(h.title.toUpperCase(), bold, 11, CRIMSON)
   centre(h.filters, italic, 9, GREY)
@@ -156,7 +156,7 @@ export async function buildPdf(rows: ExportRow[], options: ExportOptions, h: Hea
   y -= 10
   page.drawText(clean(`Total: ${rows.length.toLocaleString('en-GB')} graduate${rows.length === 1 ? '' : 's'}`), { x: M, y: y - 10, size: 10, font: bold, color: NAVY })
   y -= 16
-  page.drawText(clean(`Generated from the CPGS Graduation Register by ${h.generatedBy}, ${h.generatedAt}.`), { x: M, y: y - 9, size: 8, font: italic, color: GREY })
+  page.drawText(clean(`Generated from the TSU Graduation Register by ${h.generatedBy}, ${h.generatedAt}.`), { x: M, y: y - 9, size: 8, font: italic, color: GREY })
 
   const pages = doc.getPages()
   pages.forEach((p, i) => {

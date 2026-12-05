@@ -157,6 +157,19 @@ export function describeFilters(parts: string[]): string {
   return parts.length ? parts.join(' · ') : 'All records in the register'
 }
 
+/** The office line under the university's name on exported lists. */
+export function officeLine(section: 'undergraduate' | 'postgraduate' | null | undefined): string {
+  if (section === 'postgraduate') return 'COLLEGE OF POSTGRADUATE STUDIES'
+  if (section === 'undergraduate') return 'OFFICE OF THE REGISTRAR (UNDERGRADUATE RECORDS)'
+  return 'OFFICE OF THE REGISTRAR'
+}
+
+export function defaultTitle(section: 'undergraduate' | 'postgraduate' | null | undefined): string {
+  if (section === 'postgraduate') return 'Postgraduate graduation register'
+  if (section === 'undergraduate') return 'Undergraduate graduation register'
+  return 'Graduation register'
+}
+
 export function fileName(title: string, format: ExportFormat, date: string): string {
   const base = (title || 'Graduation register').replace(/[^\w\s()-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
   return `${base} ${date}.${format}`
