@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: '%s | TSU Certificate Verification',
   },
   description:
-    'The official service for confirming that a Taraba State University certificate is genuine. Scan the QR code on the certificate or enter its serial and matric numbers.',
+    'The official service for confirming that a Taraba State University certificate is genuine. Enter the graduate’s matric number and surname to see the University’s record.',
   applicationName: 'TSU Certificate Verification',
   icons: { icon: '/brand/tsu-crest.png' },
 }

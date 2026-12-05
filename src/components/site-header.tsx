@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Menu, ScanLine, X } from 'lucide-react'
+import { Menu, ShieldCheck, X } from 'lucide-react'
 import { BrandLockup } from './brand-lockup'
 
 const NAV = [
@@ -36,9 +36,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/?mode=scan#verify" className="btn-primary hidden px-4 py-2.5 sm:inline-flex">
-            <ScanLine className="h-4 w-4" aria-hidden />
-            Scan a certificate
+          <Link href="/#verify" className="btn-primary hidden px-4 py-2.5 sm:inline-flex">
+            <ShieldCheck className="h-4 w-4" aria-hidden />
+            Verify a certificate
           </Link>
           <button
             type="button"
@@ -66,9 +66,9 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            <Link href="/?mode=scan#verify" onClick={() => setOpen(false)} className="btn-primary mb-2 mt-3">
-              <ScanLine className="h-4 w-4" aria-hidden />
-              Scan a certificate
+            <Link href="/#verify" onClick={() => setOpen(false)} className="btn-primary mb-2 mt-3">
+              <ShieldCheck className="h-4 w-4" aria-hidden />
+              Verify a certificate
             </Link>
           </nav>
         </div>

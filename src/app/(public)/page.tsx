@@ -3,25 +3,33 @@ import Link from 'next/link'
 import {
   BadgeCheck,
   Building2,
-  CircleX,
+  Clock3,
   FileSearch,
   Globe2,
-  KeyRound,
+  Hourglass,
+  Keyboard,
   Landmark,
   Mail,
-  Replace,
-  ScanLine,
   SearchX,
   ShieldCheck,
+  UsersRound,
 } from 'lucide-react'
 import { VerifyPanel } from '@/components/verify-panel'
 
 const HERO_IMAGE = 'https://www.tsuniversity.edu.ng/wp-content/uploads/2014/10/GIT_1325-min-1024x731.jpg'
 const REGISTRAR_EMAIL = 'registrar@tsuniversity.edu.ng'
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  const { mode } = await searchParams
+// Sample records from the staff area, offered as test searches until the register goes live.
+const SAMPLE_CHECKS =
+  process.env.SHOW_SAMPLE_CHECKS === 'false'
+    ? []
+    : [
+        { reg: 'TSU/PG/22/CS/0003', surname: 'Joseph', expect: 'Verified' },
+        { reg: 'TSU/PG/19/HIS/0030', surname: 'Isa', expect: 'Record under review' },
+        { reg: 'TSU/PG/19/EE/0016', surname: 'Tanko', expect: 'Not found (awaiting approval)' },
+      ]
 
+export default async function HomePage() {
   return (
     <>
       {/* Hero */}
@@ -39,8 +47,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               Is this a genuine Taraba State University certificate?
             </h1>
             <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-white/80">
-              Scan the QR code on the certificate, or enter its serial and matric numbers. You&apos;ll see the graduate&apos;s
-              record exactly as the University holds it.
+              Enter the graduate&apos;s matric number and surname. If they match an approved record, you&apos;ll see the award exactly as
+              the University holds it.
             </p>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
               <Link href="#how-it-works" className="font-semibold text-white underline-offset-4 hover:underline">
@@ -53,7 +61,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
 
           <div className="w-full lg:max-w-[460px] lg:justify-self-end">
-            <VerifyPanel initialTab={mode === 'scan' ? 'scan' : 'details'} />
+            <VerifyPanel examples={SAMPLE_CHECKS} />
           </div>
         </div>
       </section>
@@ -62,7 +70,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section aria-label="Why you can trust the result" className="bg-crimson text-white">
         <ul className="shell grid gap-4 py-5 text-sm sm:grid-cols-3 sm:gap-6">
           <TrustItem icon={<Landmark className="h-4 w-4" aria-hidden />}>Records come only from the TSU Registry</TrustItem>
-          <TrustItem icon={<KeyRound className="h-4 w-4" aria-hidden />}>Every QR code carries TSU&apos;s digital signature</TrustItem>
+          <TrustItem icon={<UsersRound className="h-4 w-4" aria-hidden />}>Every record is approved by two University officers</TrustItem>
           <TrustItem icon={<ShieldCheck className="h-4 w-4" aria-hidden />}>Checking is free and needs no account</TrustItem>
         </ul>
       </section>
@@ -71,18 +79,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section id="how-it-works" className="scroll-mt-[72px] py-20 lg:py-24">
         <div className="shell">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold sm:text-4xl">What happens when you scan</h2>
+            <h2 className="text-3xl font-semibold sm:text-4xl">How a check works</h2>
             <p className="mt-4 text-lg leading-relaxed text-ink-muted">
-              A photocopy can fake a seal or a signature. It can&apos;t fake TSU&apos;s digital signature, because only the University holds the key.
+              A photocopy can fake a seal or a signature. It can&apos;t add a graduate to the University&apos;s register.
             </p>
           </div>
 
           <ol className="mt-12 grid gap-6 md:grid-cols-3">
-            <Step n={1} icon={<ScanLine className="h-5 w-5" aria-hidden />} title="Scan the QR code">
-              Any phone camera opens the certificate&apos;s page on this site. No app is needed.
+            <Step n={1} icon={<Keyboard className="h-5 w-5" aria-hidden />} title="Enter two details">
+              Type the matric number and the surname from the certificate. Both must match the same record.
             </Step>
-            <Step n={2} icon={<KeyRound className="h-5 w-5" aria-hidden />} title="TSU's signature is checked">
-              The code holds the certificate&apos;s details, signed by the University. Any change to them breaks the signature.
+            <Step n={2} icon={<Landmark className="h-5 w-5" aria-hidden />} title="The register is searched">
+              Only records entered by the University and approved by a second officer can be found.
             </Step>
             <Step n={3} icon={<FileSearch className="h-5 w-5" aria-hidden />} title="Compare with the paper">
               The official record opens. Check the name, programme, class and date against the certificate in front of you.
@@ -96,10 +104,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="shell grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div>
             <h2 id="results-heading" className="text-3xl font-semibold sm:text-4xl">
-              Four results, each with one meaning
+              Clear results, each with one meaning
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-ink-muted">
-              Only &ldquo;Verified&rdquo; means the certificate stands. Anything else is a reason to stop and contact the Registry.
+              Only &ldquo;Verified&rdquo; means the certificate stands. Anything else is a reason to pause and contact the University.
             </p>
           </div>
           <dl className="grid gap-4 sm:grid-cols-2">
@@ -110,22 +118,22 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               detail="TSU awarded this certificate and it is in force."
             />
             <Legend
-              icon={<CircleX className="h-5 w-5" aria-hidden />}
-              tone="text-status-revoked bg-status-revoked-bg"
-              term="Revoked"
-              detail="The University has withdrawn this award. Do not accept it."
-            />
-            <Legend
-              icon={<Replace className="h-5 w-5" aria-hidden />}
+              icon={<Hourglass className="h-5 w-5" aria-hidden />}
               tone="text-status-superseded bg-status-superseded-bg"
-              term="Replaced"
-              detail="A corrected certificate was issued. Ask for the current one."
+              term="Record under review"
+              detail="An older record is still being checked. Contact the College of Postgraduate Studies."
             />
             <Legend
               icon={<SearchX className="h-5 w-5" aria-hidden />}
               tone="text-status-unknown bg-status-unknown-bg"
               term="Not found"
-              detail="No TSU record matches. Check the numbers, then contact the Registry."
+              detail="No approved record matches. Check both entries, then contact the University."
+            />
+            <Legend
+              icon={<Clock3 className="h-5 w-5" aria-hidden />}
+              tone="text-status-unknown bg-status-unknown-bg"
+              term="Too many checks"
+              detail="Repeated guesses are paused for a minute to protect graduates' privacy."
             />
           </dl>
         </div>
@@ -174,21 +182,21 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <p className="mt-4 text-lg leading-relaxed text-ink-muted">Common problems, and what to do about them.</p>
           </div>
           <div className="divide-y divide-line border-y border-line">
-            <Faq q="The QR code won't scan">
-              Hold the phone 15 to 20 cm away in good light, or upload a clear photo of just the QR code. You can also choose
-              &ldquo;Enter details&rdquo; and type the serial and matric numbers printed beside it.
+            <Faq q="I get “Not found”">
+              Check the matric number character by character, including the slashes, and type only the surname (family name). If it
+              still isn&apos;t found, the record may not have been approved yet, or the certificate may not be genuine. Contact the University.
             </Faq>
             <Faq q="The record doesn't match the certificate">
               Treat the certificate as unverified. The record on this site is the University&apos;s official one. Report the mismatch to
               the Registry with a photo of the certificate.
             </Faq>
-            <Faq q="The certificate has no QR code">
-              Certificates issued before QR codes were introduced are being added to the register. Until a record appears, the Registry
-              confirms them on request.
+            <Faq q="It says “Record under review”">
+              Older records are being added to the register and checked against the University&apos;s files. Until that is done, the
+              College of Postgraduate Studies confirms them on request.
             </Faq>
             <Faq q="Is a graduate's personal information public?">
-              No. This site shows only what is printed on the certificate, with part of the matric number hidden. Nobody can search or
-              list graduates by name.
+              No. A record appears only when both the matric number and the surname match, and only what is printed on the certificate is
+              shown: never the CGPA. Nobody can search or list graduates by name.
             </Faq>
           </div>
         </div>

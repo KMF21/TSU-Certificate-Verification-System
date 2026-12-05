@@ -1,35 +1,26 @@
 'use server'
 
-import { redirect } from 'next/navigation'
-import { findPublicBySerialAndMatric } from '@/lib/credentials'
-import { logVerification, resultFor } from '@/lib/events'
+import { checkByRegAndSurname } from '@/lib/verify'
+import type { CheckOutcome } from '@/lib/verify-types'
 
-export interface ManualCheckState {
+export interface CheckState {
+  reg?: string
+  surname?: string
   error?: string
-  serial?: string
-  matric?: string
+  outcome?: CheckOutcome
 }
 
-/** Manual check: serial + matric must both match one record. The same message covers every miss, so the form can't be used to probe serials. */
-export async function verifyByDetails(_prev: ManualCheckState, formData: FormData): Promise<ManualCheckState> {
-  const serial = String(formData.get('serial') ?? '').slice(0, 64)
-  const matric = String(formData.get('matric') ?? '').slice(0, 64)
-
-  if (!serial.trim() || !matric.trim()) {
-    return { serial, matric, error: 'Enter both the serial number and the matric number printed on the certificate.' }
+/** Public check: the matric number and the surname must both match one approved record. */
+export async function checkCertificate(_prev: CheckState, formData: FormData): Promise<CheckState> {
+  const reg = String(formData.get('reg') ?? '').slice(0, 60)
+  const surname = String(formData.get('surname') ?? '').slice(0, 80)
+  if (formData.get('reset')) return {}
+  if (!reg.trim() || !surname.trim()) {
+    return { reg, surname, error: 'Enter both the matric number and the surname, exactly as they appear on the certificate.' }
   }
-
-  // TODO(phase-1): rate limit per IP.
-  const record = await findPublicBySerialAndMatric(serial, matric)
-  await logVerification({ channel: 'details', code: record?.verifyCode ?? null, result: resultFor(record?.status) })
-  if (!record) {
-    return {
-      serial,
-      matric,
-      error:
-        'No TSU certificate matches that serial and matric number. Check both against the certificate, including slashes, and try again.',
-    }
+  if (!/^[A-Za-z0-9][A-Za-z0-9/\\.\s-]{2,59}$/.test(reg.trim())) {
+    return { reg, surname, error: 'That doesn’t look like a TSU matric number. Use letters, numbers and slashes, for example TSU/PG/22/CS/0003.' }
   }
-
-  redirect(`/c/${record.verifyCode}?via=details`)
+  const outcome = await checkByRegAndSurname(reg, surname)
+  return { reg, surname, outcome }
 }
