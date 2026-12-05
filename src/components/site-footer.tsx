@@ -24,7 +24,6 @@ export function SiteFooter() {
             <li><Link className="hover:text-white" href="/#verify">Verify a certificate</Link></li>
             <li><Link className="hover:text-white" href="/#how-it-works">How verification works</Link></li>
             <li><Link className="hover:text-white" href="/#organisations">For employers and agencies</Link></li>
-            <li><Link className="hover:text-white" href="/.well-known/tsu-keys.json">TSU public signing keys</Link></li>
           </ul>
         </div>
 
